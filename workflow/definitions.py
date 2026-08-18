@@ -1,9 +1,8 @@
-from dagster import Definitions, load_assets_from_modules
+from dagster import Definitions
 
-from workflow import assets
-
-all_assets = load_assets_from_modules([assets])
+from workflow.pipeline_positivador import positivador_job, positivador_sensor
 
 defs = Definitions(
-    assets=all_assets,
+    jobs=[positivador_job],
+    sensors=[positivador_sensor],
 )

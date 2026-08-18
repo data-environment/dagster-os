@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dagster (DAGSTER_HOME local pro dagster dev)
+.dagster_home/

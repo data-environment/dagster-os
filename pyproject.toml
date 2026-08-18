@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workflow"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "dagster==1.13.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "dagster-webserver==1.13.18",
+    "dagster-postgres==0.29.18",
+    "pytest",
+]
+
+[tool.dagster]
+module_name = "workflow.definitions"
+
+[tool.setuptools.packages.find]
+exclude = ["workflow_tests"]

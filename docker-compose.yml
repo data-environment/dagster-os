@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: workflow_postgres
+    environment:
+      POSTGRES_USER: ${DAGSTER_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DAGSTER_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${DAGSTER_POSTGRES_DB}
+    volumes:
+      - dagster_postgres_data:/var/lib/postgresql/data
+    networks:
+      - dagster_network
+    restart: unless-stopped
+
+  workflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: workflow
+    image: workflow
+    env_file:
+      - .env
+    expose:
+      - "4000"
+    networks:
+      - dagster_network
+    restart: unless-stopped
+
+  webserver:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster
+    container_name: workflow_dagster_webserver
+    entrypoint:
+      - dagster-webserver
+      - -h
+      - "0.0.0.0"
+      - -p
+      - "3000"
+      - -w
+      - workspace.yaml
+    ports:
+      - "3001:3000"
+    env_file:
+      - .env
+    networks:
+      - dagster_network
+    depends_on:
+      - postgres
+      - workflow
+    restart: unless-stopped
+
+  daemon:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster
+    container_name: workflow_dagster_daemon
+    entrypoint:
+      - dagster-daemon
+      - run
+    env_file:
+      - .env
+    networks:
+      - dagster_network
+    depends_on:
+      - postgres
+      - workflow
+    restart: unless-stopped
+
+networks:
+  dagster_network:
+    driver: bridge
+
+volumes:
+  dagster_postgres_data:
